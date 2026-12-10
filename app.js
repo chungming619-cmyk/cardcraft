@@ -6,7 +6,7 @@
 /**
  * Replace this placeholder URL with your real Gumroad product link.
  */
-const GUMROAD_URL = "https://gumroad.com/";
+const GUMROAD_URL = "https://chungming.gumroad.com/l/rtcobo";
 
 const STORAGE_KEYS = {
   IMPORTED_THEMES: "cardcraft_imported_themes_v1",
