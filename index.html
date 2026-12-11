@@ -209,6 +209,24 @@
           </div>
         </div>
 
+        <!-- Floating Pro Theme Preview Banner (shown only when previewing a locked Pro theme) -->
+        <div id="pro-preview-banner" class="pro-preview-banner" hidden>
+          <a
+            id="pro-preview-banner-link"
+            href="https://chungming.gumroad.com/l/rtcobo"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="pro-preview-pill"
+          >
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="3" y="11" width="18" height="11" rx="2" stroke="currentColor" stroke-width="2.2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+            </svg>
+            <span>Pro Theme Preview — Unlock 25+ Themes &amp; 50 Hooks ($7)</span>
+            <span class="pro-preview-arrow" aria-hidden="true">→</span>
+          </a>
+        </div>
+
         <!-- Centered Live Preview Stage -->
         <div class="preview-stage-wrapper" id="preview-stage-wrapper">
           <div class="preview-viewport" id="preview-viewport">
@@ -277,6 +295,10 @@
       <h2 id="pro-modal-title" class="modal-title">CardCraft Pro Creator Kit</h2>
       <p class="modal-subtitle">25+ Themes + 50 Viral Hooks</p>
 
+      <p id="pro-modal-export-notice" class="modal-export-notice" hidden>
+        You're previewing a Pro theme. Switch to any <strong>Free theme</strong> to download for free, or unlock all 25+ Pro themes &amp; 50 hooks for <strong>$7 one-time</strong>.
+      </p>
+
       <ul class="modal-features">
         <li>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -308,6 +330,9 @@
           </svg>
         </a>
         <p class="modal-note">One-time payment, no subscription.</p>
+        <button type="button" id="btn-switch-free-theme" class="btn btn-secondary btn-full" hidden>
+          Switch to Free Theme (Minimal Paper)
+        </button>
         <button type="button" id="btn-modal-import" class="btn btn-subtle btn-full">
           Already have a pack? Import .json
         </button>

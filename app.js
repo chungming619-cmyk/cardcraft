@@ -75,33 +75,65 @@ const LOCKED_PRO_THEMES = [
     id: "noir-magazine",
     name: "Noir Magazine",
     tier: "pro",
+    style: "paper",
     bg: "#121110",
     text: "#F5EFE6",
+    muted: "#A8A095",
     accent: "#D4AF37",
+    border: "rgba(212, 175, 55, 0.28)",
+    quoteBg: "rgba(212, 175, 55, 0.08)",
+    codeBg: "rgba(212, 175, 55, 0.14)",
+    fontHeading: "'Instrument Serif', Georgia, serif",
+    fontBody: "'Inter', sans-serif",
+    fontMeta: "'JetBrains Mono', monospace",
   },
   {
     id: "notion-warm",
     name: "Notion Warm",
     tier: "pro",
+    style: "clean",
     bg: "#FBF3E8",
     text: "#2E2A26",
+    muted: "#786E65",
     accent: "#D9730D",
+    border: "rgba(46, 42, 38, 0.14)",
+    quoteBg: "rgba(217, 115, 13, 0.08)",
+    codeBg: "rgba(217, 115, 13, 0.12)",
+    fontHeading: "'Inter', sans-serif",
+    fontBody: "'Inter', sans-serif",
+    fontMeta: "'JetBrains Mono', monospace",
   },
   {
     id: "cyber-gradient",
     name: "Cyber Gradient",
     tier: "pro",
+    style: "tech",
     bg: "linear-gradient(135deg, #0D1B2A 0%, #1B3A4B 100%)",
     text: "#E0FBFC",
+    muted: "#98C1D9",
     accent: "#2EC4B6",
+    border: "rgba(224, 251, 252, 0.16)",
+    quoteBg: "rgba(46, 196, 182, 0.10)",
+    codeBg: "rgba(46, 196, 182, 0.18)",
+    fontHeading: "'Space Grotesk', sans-serif",
+    fontBody: "'Inter', sans-serif",
+    fontMeta: "'JetBrains Mono', monospace",
   },
   {
     id: "vogue-serif",
     name: "Vogue Serif",
     tier: "pro",
+    style: "paper",
     bg: "#FAF8F5",
     text: "#181615",
+    muted: "#6B6460",
     accent: "#9B2226",
+    border: "rgba(24, 22, 21, 0.16)",
+    quoteBg: "rgba(155, 34, 38, 0.06)",
+    codeBg: "rgba(155, 34, 38, 0.10)",
+    fontHeading: "'Instrument Serif', Georgia, serif",
+    fontBody: "'Newsreader', Georgia, serif",
+    fontMeta: "'Inter', sans-serif",
   },
 ];
 
@@ -183,11 +215,15 @@ const dom = {
   slideCardScaler: document.getElementById("slide-card-scaler"),
   liveSlideCard: document.getElementById("live-slide-card"),
   exportStage: document.getElementById("export-stage"),
+  proPreviewBanner: document.getElementById("pro-preview-banner"),
+  proPreviewBannerLink: document.getElementById("pro-preview-banner-link"),
 
   btnHeaderPro: document.getElementById("btn-header-pro"),
   proModalBackdrop: document.getElementById("pro-modal-backdrop"),
   proModalThemeLabel: document.getElementById("pro-modal-theme-label"),
+  proModalExportNotice: document.getElementById("pro-modal-export-notice"),
   proModalCta: document.getElementById("pro-modal-cta"),
+  btnSwitchFreeTheme: document.getElementById("btn-switch-free-theme"),
   btnCloseModal: document.getElementById("btn-close-modal"),
   btnModalImport: document.getElementById("btn-modal-import"),
 
@@ -310,9 +346,30 @@ function getUnlockedThemes() {
   return Array.from(byId.values());
 }
 
-function getActiveTheme() {
+function getAllPreviewableThemes() {
+  const byId = new Map();
+  for (const theme of getUnlockedThemes()) {
+    byId.set(theme.id, theme);
+  }
+  for (const proTheme of LOCKED_PRO_THEMES) {
+    if (!byId.has(proTheme.id)) {
+      byId.set(proTheme.id, proTheme);
+    }
+  }
+  return Array.from(byId.values());
+}
+
+function isActiveThemeLocked() {
   const unlocked = getUnlockedThemes();
-  const found = unlocked.find((t) => t.id === state.activeThemeId);
+  if (unlocked.some((t) => t.id === state.activeThemeId)) {
+    return false;
+  }
+  return LOCKED_PRO_THEMES.some((t) => t.id === state.activeThemeId);
+}
+
+function getActiveTheme() {
+  const all = getAllPreviewableThemes();
+  const found = all.find((t) => t.id === state.activeThemeId);
   return found || FREE_THEMES[0];
 }
 
@@ -579,6 +636,9 @@ function renderThemeSelector() {
     btn.className = "theme-card locked";
     btn.dataset.proTheme = proTheme.id;
     btn.setAttribute("role", "listitem");
+    if (proTheme.id === state.activeThemeId) {
+      btn.classList.add("active");
+    }
 
     btn.innerHTML = `
       <div class="theme-swatch" style="background: ${proTheme.bg}; color: ${proTheme.text};">
@@ -589,16 +649,21 @@ function renderThemeSelector() {
           </svg>
           Pro
         </span>
-        <span class="theme-swatch-title">Aa</span>
+        <span class="theme-swatch-title" style="font-family: ${proTheme.fontHeading};">Aa</span>
         <span class="theme-swatch-bar" style="background: ${proTheme.accent};"></span>
       </div>
       <div class="theme-meta">
         <span class="theme-name">${escapeHtml(proTheme.name)}</span>
-        <span class="theme-tag">Locked</span>
+        <span class="theme-tag">${proTheme.id === state.activeThemeId ? "Preview" : "Locked"}</span>
       </div>
     `;
 
-    btn.addEventListener("click", () => openProModal(proTheme.name));
+    btn.addEventListener("click", () => {
+      state.activeThemeId = proTheme.id;
+      saveStudioState();
+      renderThemeSelector();
+      renderLivePreview();
+    });
     fragment.appendChild(btn);
   }
 
@@ -677,6 +742,9 @@ function fitPreviewCard() {
 }
 
 function renderLivePreview() {
+  if (dom.proPreviewBanner) {
+    dom.proPreviewBanner.hidden = !isActiveThemeLocked();
+  }
   populateSlideCard(dom.liveSlideCard, state.currentSlideIndex);
   fitPreviewCard();
 }
@@ -839,6 +907,10 @@ function setExportingState(isExporting, labelPng, labelZip) {
 
 async function exportCurrentSlidePng() {
   if (state.isExporting) return;
+  if (isActiveThemeLocked()) {
+    openProModal(getActiveTheme().name, { fromExport: true });
+    return;
+  }
   setExportingState(true, "Exporting PNG…", "Download All Slides (ZIP)");
 
   try {
@@ -857,6 +929,10 @@ async function exportCurrentSlidePng() {
 
 async function exportAllSlidesZip() {
   if (state.isExporting) return;
+  if (isActiveThemeLocked()) {
+    openProModal(getActiveTheme().name, { fromExport: true });
+    return;
+  }
   if (!window.JSZip) {
     showToast("JSZip library failed to load.", true);
     return;
@@ -903,10 +979,17 @@ async function exportAllSlidesZip() {
    Modal & Toast Helpers
    ========================================================================== */
 
-function openProModal(themeName) {
+function openProModal(themeName, options = {}) {
+  const fromExport = Boolean(options.fromExport);
   dom.proModalThemeLabel.textContent = themeName
-    ? `Locked Pro Theme: ${themeName}`
+    ? `Pro Theme Preview: ${themeName}`
     : "CardCraft Pro";
+  if (dom.proModalExportNotice) {
+    dom.proModalExportNotice.hidden = !fromExport;
+  }
+  if (dom.btnSwitchFreeTheme) {
+    dom.btnSwitchFreeTheme.hidden = !fromExport;
+  }
   dom.proModalCta.href = GUMROAD_URL;
   dom.proModalBackdrop.hidden = false;
   dom.btnCloseModal.focus();
@@ -1057,7 +1140,20 @@ function bindEvents() {
   });
 
   // Pro Modal
-  dom.btnHeaderPro.addEventListener("click", () => openProModal(""));
+  dom.btnHeaderPro.addEventListener("click", () => {
+    const activeName = isActiveThemeLocked() ? getActiveTheme().name : "";
+    openProModal(activeName);
+  });
+  if (dom.btnSwitchFreeTheme) {
+    dom.btnSwitchFreeTheme.addEventListener("click", () => {
+      state.activeThemeId = FREE_THEMES[0].id;
+      saveStudioState();
+      closeProModal();
+      renderThemeSelector();
+      renderLivePreview();
+      showToast(`Switched to ${FREE_THEMES[0].name} (Free). Ready to download!`);
+    });
+  }
   dom.btnCloseModal.addEventListener("click", closeProModal);
   dom.proModalBackdrop.addEventListener("click", (e) => {
     if (e.target === dom.proModalBackdrop) closeProModal();
@@ -1081,8 +1177,8 @@ function init() {
   loadStudioState();
   state.slides = parseSlides(state.rawContent);
 
-  // Validate saved theme still exists
-  if (!getUnlockedThemes().some((t) => t.id === state.activeThemeId)) {
+  // Validate saved theme still exists (either unlocked or previewable Pro theme)
+  if (!getAllPreviewableThemes().some((t) => t.id === state.activeThemeId)) {
     state.activeThemeId = FREE_THEMES[0].id;
   }
 
@@ -1092,6 +1188,9 @@ function init() {
   dom.authorHandleInput.value = state.authorHandle;
   dom.toggleSlideNumbers.checked = state.showSlideNumbers;
   dom.proModalCta.href = GUMROAD_URL;
+  if (dom.proPreviewBannerLink) {
+    dom.proPreviewBannerLink.href = GUMROAD_URL;
+  }
 
   syncAspectRatioUI();
   renderThemeSelector();

@@ -748,6 +748,43 @@ textarea {
   flex-wrap: wrap;
 }
 
+.pro-preview-banner {
+  display: flex;
+  justify-content: center;
+  padding: 12px 24px 0;
+  flex-shrink: 0;
+}
+
+.pro-preview-banner[hidden] {
+  display: none;
+}
+
+.pro-preview-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--studio-text);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  box-shadow: var(--shadow-sm);
+  transition: background-color 140ms ease, transform 120ms ease;
+}
+
+.pro-preview-pill:hover {
+  background: var(--studio-accent-hover);
+  transform: translateY(-1px);
+}
+
+.pro-preview-arrow {
+  opacity: 0.8;
+  font-weight: 700;
+}
+
 .preview-stage-wrapper {
   flex: 1;
   display: flex;
@@ -1267,6 +1304,21 @@ textarea {
   font-size: 14px;
   font-weight: 600;
   color: var(--studio-text-secondary);
+}
+
+.modal-export-notice {
+  margin: 0 0 18px;
+  padding: 11px 13px;
+  border-radius: var(--radius-sm);
+  background: var(--studio-surface-subtle);
+  border: 1px solid var(--studio-border-strong);
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--studio-text);
+}
+
+.modal-export-notice[hidden] {
+  display: none;
 }
 
 .modal-features {
